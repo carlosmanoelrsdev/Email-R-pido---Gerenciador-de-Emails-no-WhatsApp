@@ -80,6 +80,15 @@ def ConectarEmail(MAIL_SERVIDOR, MAIL_USER, MAIL_SENHA):
 
     return emails_do_dia
 
+def PegarInformacaoEmail(conta):
+    try:
+        MAIL_SERVIDOR, MAIL_USER, MAIL_SENHA = PegarGmailJSON(conta)
+        return ConectarEmail(MAIL_SERVIDOR, MAIL_USER, MAIL_SENHA)
+    except Exception as e:
+        print(f"Erro ao obter credenciais do Gmail para conta {conta}: {e}")
+        return []
+
+
 def Main():
     print("Contas Localizadas:")
 
@@ -89,9 +98,25 @@ def Main():
         try:
             entrada = input("\nDigite o número da conta que deseja usar. [00] Para sair\n"
             "Sua Escolha: ")
-
             if entrada == "00":
                 print("Encerrando o programa.")
+                return
+            
+            elif entrada == "ALL":
+                print("Processando todas as contas...")
+                for conta in range(0, QuantidadeEmails() + 1):
+                    print(f"\nProcessando conta {conta}...")
+                    try:
+                        emails_capturados = PegarInformacaoEmail(conta)
+                        print(f"Total de emails para conta {conta}: {len(emails_capturados)}")
+                        if input("\nPressione Enter para enviar os emails para o WhatsApp... [0] para sair\n") == "0":
+                            print("Encerrando o programa.")
+                            return
+                        else:
+                            EntrarWhatsapp(FormatarEmailsParaWhatsapp(emails_capturados))
+                    except Exception as e:
+                        print(f"Erro ao processar conta {conta}: {e}")
+                print("Processamento de todas as contas concluído.")
                 return
 
             conta_escolhida = int(entrada)
@@ -107,11 +132,14 @@ def Main():
     
     print("Conectando ao Gmail...")
     try:
-        MAIL_SERVIDOR, MAIL_USER, MAIL_SENHA = PegarGmailJSON(conta_escolhida)
-        emails_capturados = ConectarEmail(MAIL_SERVIDOR, MAIL_USER, MAIL_SENHA)
+        emails_capturados = PegarInformacaoEmail(conta_escolhida)
         print(f"\n# TOTAL: {len(emails_capturados)} emails prontos para enviar ao WhatsApp")
 
-        EntrarWhatsapp(FormatarEmailsParaWhatsapp(emails_capturados))
+        if input("\nPressione Enter para enviar os emails para o WhatsApp... [0] para sair\n") == "0":
+            print("Encerrando o programa.")
+            return
+        else:
+            EntrarWhatsapp(FormatarEmailsParaWhatsapp(emails_capturados))
 
     except Exception as e:
         print(f"Erro ao obter credenciais do Gmail: {e}\nVerifique a Rede ou as variáveis de ambiente.")

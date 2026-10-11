@@ -33,3 +33,4 @@ def EntrarWhatsapp(mensagem_formatada):
     pg.hotkey("ctrl", "v")
     pg.sleep(2)
     pg.press("enter")
+    pg.hotkey("ctrl", "w")
